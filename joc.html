@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>School Game FIX</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(120deg, #1f4037, #99f2c8);
+    color: white;
+}
+
+.screen { display:none; padding-top:60px; }
+.active { display:block; }
+
+.card {
+    background: rgba(0,0,0,0.4);
+    padding: 20px;
+    width: 320px;
+    margin: auto;
+    border-radius: 15px;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #00c853;
+    color: white;
+}
+
+input {
+    padding: 8px;
+    margin-top: 8px;
+    width: 80%;
+}
+
+.good { color:#00ff9d; }
+.bad { color:#ff5252; }
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+<div id="start" class="screen active">
+    <h1>🎮 School Game FIX</h1>
+    <p>Apasă Start pentru a începe</p>
+    <button onclick="startGame()">Start</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+    <div class="card">
+
+        <p id="num">Număr:</p>
+
+        <p>Suma cifrelor</p>
+        <input id="s">
+
+        <p>Invers</p>
+        <input id="r">
+
+        <p>Par? (da/nu)</p>
+        <input id="p">
+
+        <br><br>
+        <button onclick="check()">Verifică</button>
+
+        <p id="f"></p>
+        <p>⭐ Scor: <span id="sc">0</span></p>
+
+    </div>
+</div>
+
+<!-- MUZICĂ -->
+<audio id="music" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8b0b3b3b5.mp3?filename=game-music-loop-61045.mp3">
+</audio>
+
+<script>
+
+let n = 0;
+let sc = 0;
+
+function startGame(){
+    document.getElementById("start").classList.remove("active");
+    document.getElementById("game").classList.add("active");
+
+    document.getElementById("music").play(); // 🔊 PORNEȘTE DUPĂ CLICK
+
+    newNumber();
+}
+
+function newNumber(){
+    n = Math.floor(Math.random()*100);
+    document.getElementById("num").innerText = "Număr: " + n;
+}
+
+function sumDigits(x){
+    return x.toString().split("").reduce((a,b)=>a+Number(b),0);
+}
+
+function reverseNumber(x){
+    return Number(x.toString().split("").reverse().join(""));
+}
+
+function check(){
+
+    let s = Number(document.getElementById("s").value);
+    let r = Number(document.getElementById("r").value);
+    let p = document.getElementById("p").value.toLowerCase();
+
+    let ok = 0;
+
+    if(s === sumDigits(n)) ok++;
+    if(r === reverseNumber(n)) ok++;
+    if(p === (n % 2 === 0 ? "da" : "nu")) ok++;
+
+    if(ok === 3){
+        sc += 10;
+        f.innerText = "✔ Corect!";
+        f.className = "good";
+    } else {
+        f.innerText = "✖ Greșit! Răspuns corect: " +
+        sumDigits(n) + ", " +
+        reverseNumber(n) + ", " +
+        (n % 2 === 0 ? "da" : "nu");
+
+        f.className = "bad";
+    }
+
+    document.getElementById("sc").innerText = sc;
+
+    setTimeout(newNumber, 800);
+}
+
+</script>
+
+</body>
+</html>
